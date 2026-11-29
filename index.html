@@ -670,38 +670,94 @@ el("span", { css: "color:var(--muted)", text: lb + ":" }),
 v || "-"
 ]);
 }
-function renderCards() {
-  const sub = $('subcat-filter').value;
-  const kw = $('search-input').value.toLowerCase();
-  const rel = $('tw-released').checked;
-  const unrel = $('tw-unreleased').checked;
-  const today = new Date().toISOString().slice(0, 10);
+  function renderCards() {
+    const sub = $('subcat-filter').value;
+    const kw = $('search-input').value.toLowerCase();
+    const rel = $('tw-released') ? $('tw-released').checked : false;
+    const unrel = $('tw-unreleased').checked;
+    const today = new Date().toISOString().slice(0, 10);
 
-  let list = allItems.filter(i => {
-    if ((i.mainCat || "時裝") !== currentMainTab) return false;
-    if (sub && i.subCat !== sub) return false;
-    if (rel && (!i.twDate || i.twDate > today)) return false;
-    if (unrel && i.twDate && i.twDate <= today) return false;
-    if (selectedFilterTags.size > 0) {
-      const s = new Set([
-        ...(i.wheelTags || []), i.freeSource, i.tianShang, i.season,
-        i.collab, i.grandPrize, i.advance, i.gift, i.color,
-        i.grade, i.location, i.limitBuy, i.series
-      ].filter(Boolean));
-      for (const t of selectedFilterTags) if (!s.has(t)) return false;
+    let list = allItems.filter(i => {
+      if ((i.mainCat || "時裝") !== currentMainTab) return false;
+      if (sub && i.subCat !== sub) return false;
+      if (rel && (!i.twDate || i.twDate > today)) return false;
+      if (unrel && i.twDate && i.twDate <= today) return false;
+      if (selectedFilterTags.size > 0) {
+        const s = new Set([
+          ...(i.wheelTags || []), i.freeSource, i.tianShang, i.season,
+          i.collab, i.grandPrize, i.advance, i.gift, i.color,
+          i.grade, i.location, i.limitBuy, i.series
+        ].filter(Boolean));
+        for (const t of selectedFilterTags) if (!s.has(t)) return false;
+      }
+      if (kw && !Object.values(i).flat().join(" ").toLowerCase().includes(kw)) return false;
+      return true;
+    });
+
+    list.sort((a, b) => {
+      const ta = a.cnDate || a.cnVer || String(a.createdAt || 0);
+      const tb = b.cnDate || b.cnVer || String(b.createdAt || 0);
+      return sortDesc
+        ? tb.localeCompare(ta, undefined, { numeric: true })
+        : ta.localeCompare(tb, undefined, { numeric: true });
+    });
+
+    $('status-text').innerText = "【" + currentMainTab + (sub ? " - " + sub : "") + "】共 " + list.length + " 筆外觀資料";
+    const container = $('cards-container');
+    container.replaceChildren();
+
+    for (const i of list) {
+      const rule = getRule(i.mainCat || currentMainTab, i.subCat || "");
+      const c = (i.images && i.images.length > 0) ? i.images.at(0).split('|').at(0).trim() : "";
+
+      let mediaEl;
+      if (c && isVideo(c)) {
+        mediaEl = el("video", { src: c, className: "card-media open-detail", "data-id": i.id, muted: "", loop: "", autoplay: "" });
+      } else if (c) {
+        mediaEl = el("img", { src: c, className: "card-media open-detail", "data-id": i.id });
+      } else {
+        mediaEl = el("div", {
+          className: "card-media open-detail",
+          "data-id": i.id,
+          css: "display:flex;align-items:center;justify-content:center;color:#666",
+          text: "無預覽圖"
+        });
+      }
+
+      const boxProps = { className: "align-box" };
+      if (rule.gridCols) boxProps.css = "grid-template-columns:" + rule.gridCols;
+      const alignBox = el("div", boxProps);
+      for (const k of rule.row1) alignBox.appendChild(buildCell(i, k));
+      if (rule.row2 && rule.row2.length > 0) {
+        for (const k of rule.row2) alignBox.appendChild(buildCell(i, k));
+      }
+
+      const badges = [];
+      if (rule.hasFreeSource && i.freeSource) {
+        badges.push(el("span", { className: "badge", css: "border-color:var(--primary);color:var(--primary)", text: i.freeSource }));
+      }
+      if (rule.hasWheelTags && i.wheelTags) {
+        for (const t of i.wheelTags) badges.push(el("span", { className: "badge", text: t }));
+      }
+
+      const topInfo = el("div", null, [
+        el("div", { css: "font-size:12px;color:var(--muted)", text: i.mainCat + (i.subCat ? " · " + i.subCat : "") }),
+        el("h3", { css: "margin:4px 0;font-size:16px", text: i.name }),
+        alignBox,
+        badges.length > 0 ? el("div", { css: "margin-top:6px" }, badges) : null
+      ]);
+
+      const btnRow = el("div", { css: "display:flex;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid var(--border)" }, [
+        el("button", { type: "button", className: "edit-item", "data-id": i.id, css: "flex:1;padding:5px", text: "編輯" }),
+        el("button", { type: "button", className: "btn-danger del-item", "data-id": i.id, css: "padding:5px 10px", text: "刪除" })
+      ]);
+
+      container.appendChild(el("div", { className: "card" }, [
+        mediaEl,
+        el("div", { className: "card-body" }, [topInfo, btnRow])
+      ]));
     }
-    if (kw && !Object.values(i).flat().join(" ").toLowerCase().includes(kw)) return false;
-    return true;
-  });
-
-  // 時間順序完全以陸服上線日期／版本為基準（支援數字版號自然排序）
-  list.sort((a, b) => {
-    const ta = a.cnDate || a.cnVer || String(a.createdAt || 0);
-    const tb = b.cnDate || b.cnVer || String(b.createdAt || 0);
-    return sortDesc
-      ? tb.localeCompare(ta, undefined, { numeric: true })
-      : ta.localeCompare(tb, undefined, { numeric: true });
-  });
+  }
 
   let currentMediaList = [];
   let currentMediaIndex = 0;
@@ -774,12 +830,10 @@ function renderCards() {
       const keys = [...new Set([...rule.row1, ...rule.row2].filter(Boolean))];
       $('d-name').innerText = i.name;
 
-      // 渲染最上方的圖片／動態輪播
       currentMediaList = (i.images || []).map((raw, idx) => parseMediaEntry(raw, idx));
       currentMediaIndex = 0;
       renderCurrentMedia();
 
-      // 渲染下方外觀文字資訊
       const dInfo = $('d-info');
       dInfo.replaceChildren();
       const addLine = (nodeOrText) => {
@@ -820,33 +874,36 @@ function renderCards() {
 
   $('close-detail-btn').onclick = () => $('detail-modal').classList.add('hidden');
 
-$('export-btn').onclick = () => {
-const b = new Blob([JSON.stringify(allItems, null, 2)], { type: "application/json" });
-const a = document.createElement("a");
-a.href = URL.createObjectURL(b);
-a.download = "nsh-outfits-" + new Date().toISOString().slice(0, 10) + ".json";
-a.click();
-};
-$('import-btn').onclick = () => $('import-file').click();
-$('import-file').onchange = async e => {
-const f = e.target.files.item(0);
-if (!f) return;
-try {
-const arr = JSON.parse(await f.text());
-if (!Array.isArray(arr)) throw new Error("格式錯誤");
-for (const o of arr) {
-const { id, ...c } = o;
-c.mainCat = c.mainCat || "時裝";
-c.createdAt = c.createdAt || Date.now();
-await db.collection("outfits").add(c);
-}
-alert("成功匯入 " + arr.length + " 筆資料！");
-loadData();
-} catch (err) {
-alert("匯入失敗：" + err.message);
-}
-};
+  $('export-btn').onclick = () => {
+    const b = new Blob([JSON.stringify(allItems, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(b);
+    a.download = "nsh-outfits-" + new Date().toISOString().slice(0, 10) + ".json";
+    a.click();
+  };
+
+  $('import-btn').onclick = () => $('import-file').click();
+
+  $('import-file').onchange = async e => {
+    const f = e.target.files.item(0);
+    if (!f) return;
+    try {
+      const arr = JSON.parse(await f.text());
+      if (!Array.isArray(arr)) throw new Error("格式錯誤");
+      for (const o of arr) {
+        const { id, ...c } = o;
+        c.mainCat = c.mainCat || "時裝";
+        c.createdAt = c.createdAt || Date.now();
+        await db.collection("outfits").add(c);
+      }
+      alert("成功匯入 " + arr.length + " 筆資料！");
+      loadData();
+    } catch (err) {
+      alert("匯入失敗：" + err.message);
+    }
+  };
 })();
 </script>
 </body>
 </html>
+
