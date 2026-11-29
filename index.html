@@ -469,7 +469,7 @@ $('tw-unreleased').onchange = () => {
       pool = FREE_SOURCES;
     } else {
       const vals = new Set();
-      const fKeys = ["tianShang", "season", "collab", "grandPrize", "advance", "gift", "grade", "location", "limitBuy", "series", "freeSource"];
+      const fKeys = ["season", "collab", "grandPrize", "advance", "gift", "grade", "location", "limitBuy", "series", "freeSource"];
       allItems.filter(i => i.mainCat === currentMainTab && (!sub || i.subCat === sub))
         .forEach(i => fKeys.forEach(k => { if (i[k]) vals.add(i[k]); }));
       pool = [...vals];
