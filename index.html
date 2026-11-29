@@ -23,7 +23,17 @@ button:hover { opacity: .85; }
 .main-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 .tag-chip { display: inline-block; padding: 4px 10px; border-radius: 15px; border: 1px solid var(--border); background: var(--sub); font-size: 12px; cursor: pointer; margin: 3px; user-select: none; }
 .tag-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-.filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+#filter-tags-list {
+  max-height: 68px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+#filter-tags-list::-webkit-scrollbar { width: 5px; }
+#filter-tags-list::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 @media (max-width: 650px) { .grid-2 { grid-template-columns: 1fr; } }
 label { font-size: 12px; color: var(--muted); display: block; margin-top: 8px; }
