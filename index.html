@@ -775,12 +775,13 @@ v || "-"
   let currentMediaList = [];
   let currentMediaIndex = 0;
 
-  function parseMediaEntry(raw, idx) {
+    function parseMediaEntry(raw, idx) {
     const parts = raw.split("|");
     const url = (parts.at(0) || "").trim();
     const title = (parts.at(1) || "").trim() || ("圖 " + (idx + 1));
     return { url, title };
   }
+
 
   function renderCurrentMedia() {
     const mediaBox = $('d-media');
