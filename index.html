@@ -703,48 +703,48 @@ function renderCards() {
       : ta.localeCompare(tb, undefined, { numeric: true });
   });
 
-$('app-view').onclick = async e => {
-const id = e.target.getAttribute('data-id');
-if (!id) return;
-const i = allItems.find(x => x.id === id);
-if (!i) return;
-  // 輪播狀態變數
   let currentMediaList = [];
   let currentMediaIndex = 0;
 
-  // 解析 "網址 | 自訂名稱" 格式
   function parseMediaEntry(raw, idx) {
     const parts = raw.split("|");
-    const url = parts[0].trim();
-    const title = parts[1] ? parts[1].trim() : "圖 " + (idx + 1);
+    const url = (parts.at(0) || "").trim();
+    const title = (parts.at(1) || "").trim() || ("圖 " + (idx + 1));
     return { url, title };
   }
 
-  // 渲染當前這一張圖片或影片
   function renderCurrentMedia() {
     const mediaBox = $('d-media');
     const navBox = $('d-nav');
     mediaBox.replaceChildren();
 
     if (currentMediaList.length === 0) {
-      navBox.classList.add('hidden');
+      if (navBox) navBox.classList.add('hidden');
       mediaBox.appendChild(el("div", { css: "padding:40px;color:#666", text: "尚無圖片或動態" }));
       return;
     }
 
-    navBox.classList.remove('hidden');
-    const item = currentMediaList[currentMediaIndex];
+    if (navBox) navBox.classList.remove('hidden');
+    const item = currentMediaList.at(currentMediaIndex);
 
     if (isVideo(item.url)) {
-      mediaBox.appendChild(el("video", { src: item.url, controls: "", autoplay: "", css: "margin:0;max-height:65vh;width:auto;max-width:100%" }));
+      mediaBox.appendChild(el("video", {
+        src: item.url,
+        controls: "",
+        autoplay: "",
+        css: "margin:0;max-height:65vh;width:auto;max-width:100%"
+      }));
     } else {
-      mediaBox.appendChild(el("img", { src: item.url, css: "margin:0;max-height:65vh;width:auto;max-width:100%" }));
+      mediaBox.appendChild(el("img", {
+        src: item.url,
+        css: "margin:0;max-height:65vh;width:auto;max-width:100%"
+      }));
     }
 
-    $('d-media-title').innerText = item.title;
-    $('d-media-counter').innerText = (currentMediaIndex + 1) + " / " + currentMediaList.length;
-    $('prev-media-btn').disabled = currentMediaList.length <= 1;
-    $('next-media-btn').disabled = currentMediaList.length <= 1;
+    if ($('d-media-title')) $('d-media-title').innerText = item.title;
+    if ($('d-media-counter')) $('d-media-counter').innerText = (currentMediaIndex + 1) + " / " + currentMediaList.length;
+    if ($('prev-media-btn')) $('prev-media-btn').disabled = currentMediaList.length <= 1;
+    if ($('next-media-btn')) $('next-media-btn').disabled = currentMediaList.length <= 1;
   }
 
   function stepMedia(delta) {
@@ -753,11 +753,9 @@ if (!i) return;
     renderCurrentMedia();
   }
 
-  // 綁定上一張 / 下一張按鈕
-  $('prev-media-btn').onclick = () => stepMedia(-1);
-  $('next-media-btn').onclick = () => stepMedia(1);
+  if ($('prev-media-btn')) $('prev-media-btn').onclick = () => stepMedia(-1);
+  if ($('next-media-btn')) $('next-media-btn').onclick = () => stepMedia(1);
 
-  // 綁定鍵盤左右方向鍵（僅在詳情視窗開啟時生效）
   document.addEventListener('keydown', e => {
     if ($('detail-modal').classList.contains('hidden')) return;
     if (e.key === "ArrowLeft") stepMedia(-1);
@@ -765,18 +763,63 @@ if (!i) return;
     if (e.key === "Escape") $('detail-modal').classList.add('hidden');
   });
 
-  // 在點擊卡片開啟詳情時呼叫（取代原本寫 d-media 的那段）
-  // currentMediaList = (i.images || []).map((raw, idx) => parseMediaEntry(raw, idx));
-  // currentMediaIndex = 0;
-  // renderCurrentMedia();
+  $('app-view').onclick = async e => {
+    const id = e.target.getAttribute('data-id');
+    if (!id) return;
+    const i = allItems.find(x => x.id === id);
+    if (!i) return;
 
-if (e.target.classList.contains('edit-item')) openForm(i);
-if (e.target.classList.contains('del-item') && confirm("確定刪除「" + i.name + "」？")) {
-await db.collection("outfits").doc(id).delete();
-loadData();
-}
-};
-$('close-detail-btn').onclick = () => $('detail-modal').classList.add('hidden');
+    if (e.target.classList.contains('open-detail')) {
+      const rule = getRule(i.mainCat, i.subCat);
+      const keys = [...new Set([...rule.row1, ...rule.row2].filter(Boolean))];
+      $('d-name').innerText = i.name;
+
+      // 渲染最上方的圖片／動態輪播
+      currentMediaList = (i.images || []).map((raw, idx) => parseMediaEntry(raw, idx));
+      currentMediaIndex = 0;
+      renderCurrentMedia();
+
+      // 渲染下方外觀文字資訊
+      const dInfo = $('d-info');
+      dInfo.replaceChildren();
+      const addLine = (nodeOrText) => {
+        if (typeof nodeOrText === "string") dInfo.appendChild(document.createTextNode(nodeOrText));
+        else dInfo.appendChild(nodeOrText);
+        dInfo.appendChild(document.createElement("br"));
+      };
+
+      addLine("分類：" + i.mainCat + (i.subCat ? " / " + i.subCat : ""));
+      if (rule.hasFreeSource && i.freeSource) addLine("獲取途徑：" + i.freeSource);
+      for (const k of keys) {
+        if (i[k]) addLine(FIELD_META[k].label + "：" + i[k]);
+      }
+      if (i.link) {
+        const linkRow = el("span", null, [
+          "公告連結：",
+          el("a", { href: i.link, target: "_blank", css: "color:var(--primary)", text: "點此開啟" })
+        ]);
+        addLine(linkRow);
+      }
+      if (i.note) addLine("備註：" + i.note);
+
+      const dTags = $('d-tags');
+      dTags.replaceChildren();
+      for (const t of (i.wheelTags || [])) {
+        dTags.appendChild(el("span", { className: "badge", text: t }));
+      }
+
+      $('detail-modal').classList.remove('hidden');
+    }
+
+    if (e.target.classList.contains('edit-item')) openForm(i);
+    if (e.target.classList.contains('del-item') && confirm("確定刪除「" + i.name + "」？")) {
+      await db.collection("outfits").doc(id).delete();
+      loadData();
+    }
+  };
+
+  $('close-detail-btn').onclick = () => $('detail-modal').classList.add('hidden');
+
 $('export-btn').onclick = () => {
 const b = new Blob([JSON.stringify(allItems, null, 2)], { type: "application/json" });
 const a = document.createElement("a");
