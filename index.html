@@ -77,13 +77,17 @@ label { font-size: 12px; color: var(--muted); display: block; margin-top: 8px; }
         <input type="text" id="search-input" placeholder="搜尋名稱、欄位內容、版本..." style="max-width:280px;margin:0">
       </div>
       <div style="display:flex;gap:10px;align-items:center">
-        <label style="margin:0;display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--text)">
-          <input type="checkbox" id="tw-unreleased" style="width:auto;margin:0">
-          只看台服未上線
-        </label>
-        <button id="sort-btn" type="button">由新到舊 ↓</button>
-      </div>
-    </div>
+  <label style="margin:0;display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--text)">
+    <input type="checkbox" id="tw-released" style="width:auto;margin:0">
+    只看台服已上線
+  </label>
+  <label style="margin:0;display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--text)">
+    <input type="checkbox" id="tw-unreleased" style="width:auto;margin:0">
+    只看台服未上線
+  </label>
+  <button id="sort-btn" type="button">由新到舊 ↓</button>
+</div>
+
     <div id="tag-filter-wrap" class="filter-bar hidden">
       <div id="filter-tags-list" style="flex:1"></div>
       <button id="clear-tags-btn" type="button" style="padding:4px 8px;font-size:12px">清除篩選</button>
