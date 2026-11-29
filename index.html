@@ -385,7 +385,20 @@ label { font-size: 12px; color: var(--muted); display: block; margin-top: 8px; }
     currentMainTab = t;
     selectedFilterTags.clear();
     $('search-input').value = "";
-    $('tw-unreleased').checked = false;
+    // 1. 放在 switchMainTab(t) 裡面：
+$('tw-released').checked = false;
+$('tw-unreleased').checked = false;
+
+// 2. 取代原本的 $('tw-unreleased').onchange = renderCards;
+$('tw-released').onchange = () => {
+  if ($('tw-released').checked) $('tw-unreleased').checked = false;
+  renderCards();
+};
+$('tw-unreleased').onchange = () => {
+  if ($('tw-unreleased').checked) $('tw-released').checked = false;
+  renderCards();
+};
+
     document.querySelectorAll('.main-tab').forEach(b => {
       b.classList.toggle('active', b.getAttribute('data-tab') === t);
     });
