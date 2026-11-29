@@ -80,23 +80,34 @@ label { font-size: 12px; color: var(--muted); display: block; margin-top: 8px; }
 
   <div id="main-tabs-bar" class="main-tabs"></div>
 
-  <div class="panel">
-    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1">
-        <select id="subcat-filter" style="width:160px;margin:0"></select>
-        <input type="text" id="search-input" placeholder="搜尋名稱、欄位內容、版本..." style="max-width:280px;margin:0">
+    <div class="panel">
+    <!-- 第一排：子分類下拉 ＋ 搜尋框 -->
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <select id="subcat-filter" style="width:160px;margin:0"></select>
+      <input type="text" id="search-input" placeholder="搜尋名稱、欄位內容、版本..." style="flex:1;min-width:200px;margin:0">
+    </div>
+
+    <!-- 第二排：台服上線狀態篩選 ＋ 排序按鈕 -->
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <label style="margin:0;display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--text)">
+          <input type="checkbox" id="tw-released" style="width:auto;margin:0">
+          只看台服已上線
+        </label>
+        <label style="margin:0;display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--text)">
+          <input type="checkbox" id="tw-unreleased" style="width:auto;margin:0">
+          只看台服未上線
+        </label>
       </div>
-      <div style="display:flex;gap:10px;align-items:center">
-  <label style="margin:0;display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--text)">
-    <input type="checkbox" id="tw-released" style="width:auto;margin:0">
-    只看台服已上線
-  </label>
-  <label style="margin:0;display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--text)">
-    <input type="checkbox" id="tw-unreleased" style="width:auto;margin:0">
-    只看台服未上線
-  </label>
-  <button id="sort-btn" type="button">由新到舊 ↓</button>
-</div>
+      <button id="sort-btn" type="button">由新到舊 ↓</button>
+    </div>
+
+    <!-- 第三排：專屬標籤篩選（固定 2 行滑動） -->
+    <div id="tag-filter-wrap" class="filter-bar hidden" style="align-items:flex-start">
+      <div id="filter-tags-list" style="flex:1"></div>
+      <button id="clear-tags-btn" type="button" style="padding:4px 8px;font-size:12px">清除篩選</button>
+    </div>
+  </div>
 
     <div id="tag-filter-wrap" class="filter-bar hidden" style="align-items:flex-start">
       <div id="filter-tags-list" style="flex:1"></div>
