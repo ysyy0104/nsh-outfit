@@ -498,15 +498,6 @@ $('tw-unreleased').onchange = () => {
     }
   }
 
-for (const t of pool) {
-listEl.appendChild(el("span", {
-className: "tag-chip" + (selectedFilterTags.has(t) ? " active" : ""),
-"data-ft": t,
-text: t
-}));
-}
-} 
-
 $('filter-tags-list').onclick = e => {
 const t = e.target.getAttribute('data-ft');
 if (!t) return;
