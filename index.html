@@ -469,7 +469,7 @@ $('tw-unreleased').onchange = () => {
       pool = FREE_SOURCES;
     } else {
       const vals = new Set();
-      let fKeys = ["season", "collab", "grandPrize", "advance", "gift", "grade", "location", "limitBuy", "series", "freeSource"];
+      let fKeys = ["season", "collab", "grandPrize", "advance", "gift", "grade", "limitBuy", "series", "freeSource"];
       if (currentMainTab === "時裝") {
         fKeys = fKeys.filter(k => k !== "collab");
       } else if (currentMainTab === "坐騎") {
