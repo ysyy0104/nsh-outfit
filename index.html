@@ -505,9 +505,7 @@ className: "tag-chip" + (selectedFilterTags.has(t) ? " active" : ""),
 text: t
 }));
 }
-} else {
-wrap.classList.add('hidden');
-}
+} 
 }
 $('filter-tags-list').onclick = e => {
 const t = e.target.getAttribute('data-ft');
