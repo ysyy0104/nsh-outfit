@@ -460,7 +460,7 @@ $('tw-unreleased').onchange = () => {
     renderCards();
   };
 
-  function updateDynamicTagFilter() {
+    function updateDynamicTagFilter() {
     const sub = $('subcat-filter').value;
     let pool = [];
     if (currentMainTab === "轉盤") {
@@ -469,7 +469,12 @@ $('tw-unreleased').onchange = () => {
       pool = FREE_SOURCES;
     } else {
       const vals = new Set();
-      const fKeys = ["season", "collab", "grandPrize", "advance", "gift", "grade", "location", "limitBuy", "series", "freeSource"];
+      let fKeys = ["season", "collab", "grandPrize", "advance", "gift", "grade", "location", "limitBuy", "series", "freeSource"];
+      if (currentMainTab === "時裝") {
+        fKeys = fKeys.filter(k => k !== "collab");
+      } else if (currentMainTab === "坐騎") {
+        fKeys = fKeys.filter(k => k !== "advance" && k !== "collab");
+      }
       allItems.filter(i => i.mainCat === currentMainTab && (!sub || i.subCat === sub))
         .forEach(i => fKeys.forEach(k => { if (i[k]) vals.add(i[k]); }));
       pool = [...vals];
@@ -480,7 +485,19 @@ $('tw-unreleased').onchange = () => {
     listEl.replaceChildren();
 
     if (pool.length > 0) {
-wrap.classList.remove('hidden');
+      wrap.classList.remove('hidden');
+      for (const t of pool) {
+        listEl.appendChild(el("span", {
+          className: "tag-chip" + (selectedFilterTags.has(t) ? " active" : ""),
+          "data-ft": t,
+          text: t
+        }));
+      }
+    } else {
+      wrap.classList.add('hidden');
+    }
+  }
+
 for (const t of pool) {
 listEl.appendChild(el("span", {
 className: "tag-chip" + (selectedFilterTags.has(t) ? " active" : ""),
