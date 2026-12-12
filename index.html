@@ -904,6 +904,12 @@ v || "-"
   };
 
   $('close-detail-btn').onclick = () => $('detail-modal').classList.add('hidden');
+    document.querySelectorAll('.modal').forEach(modal => {
+    modal.addEventListener('click', e => {
+      if (e.target === modal) modal.classList.add('hidden');
+    });
+  });
+
 
   $('export-btn').onclick = () => {
     const b = new Blob([JSON.stringify(allItems, null, 2)], { type: "application/json" });
