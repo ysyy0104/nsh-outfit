@@ -680,19 +680,15 @@ function isVideo(u) {
 const l = u.toLowerCase().split('?').at(0);
 return l.endsWith('.mp4') || l.endsWith('.webm') || l.endsWith('.ogg');
 }
-function buildCell(i, k) {
-if (!k) return el("div", { className: "align-cell" });
-const v = i[k];
-const lb = FIELD_META[k].label;
-if (k === "price") return el("div", { className: "align-cell align-accent", text: v || "-" });
-if (k === "tianShang") return el("div", { className: "align-cell", text: v || "-" });
-if (k === "cnDate" || k === "twDate") return el("div", { className: "align-cell align-muted", text: v || "未上線" });
-if (k === "cnVer" || k === "twVer") return el("div", { className: "align-cell align-muted", text: v ? "[" + v + "]" : "-" });
-return el("div", { className: "align-cell" }, [
-el("span", { css: "color:var(--muted)", text: lb + ":" }),
-v || "-"
-]);
-}
+  function buildCell(i, k) {
+    if (!k) return el("div", { className: "align-cell" });
+    const v = i[k];
+    if (k === "price") return el("div", { className: "align-cell align-accent", text: v || "-" });
+    if (k === "cnDate" || k === "twDate") return el("div", { className: "align-cell align-muted", text: v || "未上線" });
+    if (k === "cnVer" || k === "twVer") return el("div", { className: "align-cell align-muted", text: v ? "[" + v + "]" : "-" });
+    return el("div", { className: "align-cell", text: v || "-" });
+  }
+
   function renderCards() {
     const sub = $('subcat-filter').value;
     const kw = $('search-input').value.toLowerCase();
